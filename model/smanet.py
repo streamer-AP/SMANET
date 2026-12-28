@@ -48,8 +48,19 @@ class SMANet(nn.Module):
         self.image_encoder = VGG16_FPN_Encoder()
 
         norm_layer = partial(nn.LayerNorm, eps=1e-6)
+        self.dnca_kernel_size = int(getattr(cfg_data, "DNCA_KERNEL_SIZE", getattr(cfg, "DNCA_KERNEL_SIZE", 9)))
+        self.dnca_dilation = int(getattr(cfg_data, "DNCA_DILATION", getattr(cfg, "DNCA_DILATION", 2)))
         self.share_cross_attention = nn.ModuleList([nn.ModuleList([
-            CrossAttentionBlock(cfg.cross_attn_embed_dim, cfg.cross_attn_num_heads, cfg.mlp_ratio, qkv_bias=True, qk_scale=None, norm_layer=norm_layer)
+            CrossAttentionBlock(
+                cfg.cross_attn_embed_dim,
+                cfg.cross_attn_num_heads,
+                cfg.mlp_ratio,
+                qkv_bias=True,
+                qk_scale=None,
+                norm_layer=norm_layer,
+                kernel_size=self.dnca_kernel_size,
+                dilation=self.dnca_dilation,
+            )
             for _ in range(cfg.cross_attn_depth)])
             for _ in range(3)])
 

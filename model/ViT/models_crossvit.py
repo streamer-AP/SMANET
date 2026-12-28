@@ -126,15 +126,17 @@ class Attention(nn.Module):
         return x
 
 class CrossAttention(nn.Module):
-    def __init__(self, dim, num_heads=8, qkv_bias=False, qk_scale=None, attn_drop=0., proj_drop=0., kernel_size=9):
+    def __init__(self, dim, num_heads=8, qkv_bias=False, qk_scale=None, attn_drop=0., proj_drop=0., kernel_size=9, dilation=2):
         super().__init__()
         self.num_heads = num_heads
         head_dim = dim // num_heads
         self.scale = qk_scale or head_dim ** -0.5
         self.kernel_size = kernel_size
+        self.dilation = dilation
         self.radius = kernel_size // 2
 
-        assert kernel_size % 2 == 1, f"Kernel size must be odd, got {kernel_size}"
+        assert kernel_size >= 1 and kernel_size % 2 == 1, f"Kernel size must be a positive odd integer, got {kernel_size}"
+        assert dilation >= 1, f"Dilation must be >= 1, got {dilation}"
 
         self.wq = nn.Linear(dim, dim, bias=qkv_bias)
         self.wk = nn.Linear(dim, dim, bias=qkv_bias)
@@ -181,7 +183,7 @@ class CrossAttention(nn.Module):
             key=k,
             value=v,
             kernel_size=self.kernel_size,
-            dilation=2,
+            dilation=self.dilation,
             is_causal=False,
             scale=self.scale,
             backend="cutlass-fna"
@@ -198,7 +200,7 @@ class CrossAttentionBlock(nn.Module):
 
     def __init__(
             self, dim, num_heads, mlp_ratio=4., qkv_bias=False, qk_scale=None, drop=0., attn_drop=0.,
-            drop_path=0., act_layer=nn.GELU, norm_layer=nn.LayerNorm, kernel_size=9):
+            drop_path=0., act_layer=nn.GELU, norm_layer=nn.LayerNorm, kernel_size=9, dilation=2):
         super().__init__()
 
         self.norm0 = norm_layer(dim)
@@ -209,7 +211,7 @@ class CrossAttentionBlock(nn.Module):
         self.norm1 = norm_layer(dim)
         self.attn = CrossAttention(
             dim, num_heads=num_heads, qkv_bias=qkv_bias, qk_scale=qk_scale,
-            attn_drop=attn_drop, proj_drop=drop, kernel_size=kernel_size)
+            attn_drop=attn_drop, proj_drop=drop, kernel_size=kernel_size, dilation=dilation)
         self.drop_path1 = DropPath(drop_path) if drop_path > 0. else nn.Identity()
 
         self.norm2 = norm_layer(dim)

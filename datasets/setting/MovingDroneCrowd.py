@@ -26,3 +26,5 @@ cfg_data.TRAIN_BATCH_SIZE = 1
 cfg_data.TRAIN_FRAME_INTERVALS = (3, 8)
 cfg_data.VAL_FRAME_INTERVALS = 4
 cfg_data.VAL_BATCH_SIZE = 1
+cfg_data.DNCA_KERNEL_SIZE = int(os.environ.get("VIC_DNCA_KERNEL_SIZE", "9"))
+cfg_data.DNCA_DILATION = int(os.environ.get("VIC_DNCA_DILATION", "2"))

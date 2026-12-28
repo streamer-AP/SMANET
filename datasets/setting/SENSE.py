@@ -12,7 +12,7 @@ cfg_data.TEST_MAX_SHORT = 1080
 cfg_data.DATA_PATH = os.environ.get("SENSE_DATA_ROOT", "./data/SENSE")
 cfg_data.FLOW_ROOT = os.environ.get("SENSE_FLOW_ROOT", "./data/SENSE/raft")
 cfg_data.TRAIN_LST = "train.txt"
-cfg_data.VAL_LST = "test.txt"
+cfg_data.VAL_LST = "val.txt"
 cfg_data.TEST_LST = "test.txt"
 
 cfg_data.MEAN_STD = (
@@ -26,3 +26,5 @@ cfg_data.TRAIN_BATCH_SIZE = int(os.environ.get("VIC_TRAIN_BATCH_SIZE", "1"))
 cfg_data.TRAIN_FRAME_INTERVALS = (10, 20)
 cfg_data.VAL_FRAME_INTERVALS = 15
 cfg_data.VAL_BATCH_SIZE = 1
+cfg_data.DNCA_KERNEL_SIZE = int(os.environ.get("VIC_DNCA_KERNEL_SIZE", "7"))
+cfg_data.DNCA_DILATION = int(os.environ.get("VIC_DNCA_DILATION", "1"))

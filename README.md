@@ -87,13 +87,13 @@ CUDA_VISIBLE_DEVICES=0 python datasets/dataset_prepare/MovingDroneCrowd_raft.py 
 
 ### SENSE / SenseCrowd
 
-The SENSE script supports multiple GPU worker processes. Generate flow for both the training and evaluation split lists:
+The SENSE script supports multiple GPU worker processes. Generate flow for every split list used in training, validation, and evaluation (`val.txt` follows the standard DRNet/SDNet validation split):
 
 ```bash
 export SENSE_DATA_ROOT=/path/to/SENSE
 export SENSE_FLOW_ROOT=/path/to/SENSE/raft
 
-for split in train test; do
+for split in train val test; do
   python datasets/dataset_prepare/SENSE_raft.py \
     --input_root "$SENSE_DATA_ROOT/videos" \
     --output_root "$SENSE_FLOW_ROOT" \
@@ -162,19 +162,19 @@ export CROHD_FLOW_ROOT=/path/to/CroHD_or_HT21/raft
 If you prefer fixed local settings, edit:
 
 - `config.py`: experiment name, dataset, epoch count, validation interval, resume/pretrain paths.
-- `datasets/setting/MovingDroneCrowd.py`: MovingDroneCrowd paths and intervals.
-- `datasets/setting/SENSE.py`: SENSE/SenseCrowd paths and intervals.
-- `datasets/setting/CroHD.py`: CroHD/HT21 paths and intervals.
+- `datasets/setting/MovingDroneCrowd.py`: MovingDroneCrowd paths, intervals, and DNCA `(w, d)` settings.
+- `datasets/setting/SENSE.py`: SENSE/SenseCrowd paths, intervals, and DNCA `(w, d)` settings.
+- `datasets/setting/CroHD.py`: CroHD/HT21 paths, intervals, and DNCA `(w, d)` settings.
 
-Use the canonical names `MovingDroneCrowd`, `SENSE`, and `CroHD` for `VIC_DATASET`. The setting package also accepts the aliases `MDC`, `SenseCrowd`, and `HT21`.
+Use the canonical names `MovingDroneCrowd`, `SENSE`, and `CroHD` for `VIC_DATASET`. The setting package also accepts the aliases `MDC`, `SenseCrowd`, and `HT21`. You can override the DNCA window size and dilation via `VIC_DNCA_KERNEL_SIZE` and `VIC_DNCA_DILATION`.
 
-Common dataset interval defaults:
+Common dataset defaults:
 
-| Dataset | Train interval | Test interval |
-| --- | --- | ---: |
-| MovingDroneCrowd | 3-8 | 4 |
-| SENSE / SenseCrowd | 10-20 | 15 |
-| CroHD / HT21 | 95-105 | 100 |
+| Dataset | Train interval | Test interval | DNCA `(w, d)` |
+| --- | --- | ---: | :---: |
+| MovingDroneCrowd | 3-8 | 4 | `(9, 2)` |
+| SENSE / SenseCrowd | 10-20 | 15 | `(7, 1)` |
+| CroHD / HT21 | 95-105 | 100 | `(7, 1)` |
 
 ## Training
 
@@ -245,7 +245,7 @@ export VIC_PRETRAIN_COUNTER=/path/to/pretrained_or_released_model.pth
 
 ## Testing
 
-Put the released checkpoint under `checkpoints/` or pass its path with `--model_path`.
+Put the corresponding dataset checkpoint under `checkpoints/` or pass its path with `--model_path`.
 
 ### MovingDroneCrowd
 
@@ -268,7 +268,7 @@ python test.py \
   --DATASET SENSE \
   --data_path "$SENSE_DATA_ROOT" \
   --flow_root "$SENSE_FLOW_ROOT" \
-  --model_path checkpoints/MDC_SMANet.pth \
+  --model_path checkpoints/SENSE_SMANet.pth \
   --test_intervals 15 \
   --test_name smanet_sense \
   --GPU_ID 0 \
@@ -282,7 +282,7 @@ python test.py \
   --DATASET CroHD \
   --data_path "$CROHD_DATA_ROOT" \
   --flow_root "$CROHD_FLOW_ROOT" \
-  --model_path checkpoints/MDC_SMANet.pth \
+  --model_path checkpoints/CroHD_SMANet.pth \
   --test_intervals 100 \
   --test_name smanet_crohd \
   --GPU_ID 0 \
